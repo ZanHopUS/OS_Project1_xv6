@@ -25,3 +25,8 @@ barrier
 .DS_Store
 *.dSYM
 *.pcap
+.vscode/
+.idea/
+submission.patch
+submission_package/
+compile_commands.json
