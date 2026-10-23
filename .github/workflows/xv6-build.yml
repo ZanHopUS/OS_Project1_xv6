@@ -1,0 +1,27 @@
+name: xv6 build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install RISC-V toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            binutils-riscv64-linux-gnu \
+            gcc-riscv64-linux-gnu
+
+      - name: Build xv6 kernel and filesystem image
+        run: make kernel/kernel fs.img
