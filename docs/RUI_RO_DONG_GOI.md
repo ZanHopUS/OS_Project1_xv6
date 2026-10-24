@@ -1,53 +1,27 @@
-# Quản trị rủi ro và quy trình bàn giao
+# Rủi ro và bàn giao
 
-**Dự án:** Đồ án Hệ điều hành — Mở rộng nhân xv6 (RISC-V)
+## Rủi ro cần kiểm soát
 
-## 1. Ma trận rủi ro kỹ thuật
+| Rủi ro | Kiểm soát |
+|---|---|
+| Xung đột kernel ở `syscall.c`, `sysproc.c`, `proc.h` | Merge tracing trước; cập nhật nhánh chuẩn rồi mới tích hợp procinfo. |
+| Kernel Panic do truy cập con trỏ user | Không giải tham chiếu trực tiếp; dùng `copyin`/`copyout` và kiểm tra kết quả. |
+| Tràn stack khi duyệt cây | Giới hạn độ sâu (tối đa 30), tránh mảng cục bộ lớn trong hàm đệ quy. |
+| Patch chứa file nhị phân | Chạy `make clean`, kiểm tra patch trước khi đóng gói; từ chối patch có `GIT binary patch`. |
 
-| Mã | Rủi ro | Mức độ | Xác suất | Biện pháp kiểm soát |
-|---|---|---|---|---|
-| R-01 | Xung đột mã nguồn trong kernel (`syscall.c`, `sysproc.c`, `proc.h`) | Cao | Rất cao | Tích hợp theo thứ tự: TV3 hoàn tất và merge tracing vào `syscall` trước; sau đó TV4 cập nhật nhánh `syscall` mới nhất rồi mới tích hợp `procinfo`. |
-| R-02 | Giải tham chiếu con trỏ User Space trong kernel gây Kernel Panic | Rất cao | Trung bình | Không giải tham chiếu trực tiếp con trỏ user. Dùng `copyin`/`copyout` của xv6 và luôn kiểm tra giá trị trả về. |
-| R-03 | Tràn stack do đệ quy thư mục trong bài `tree` | Trung bình | Cao | Giới hạn độ sâu tối đa (`MAX_DEPTH = 30`); không cấp phát mảng lớn cục bộ trong hàm đệ quy. |
-| R-04 | Git patch chứa file nhị phân phát sinh (`.o`, `fs.img`) | Rất cao | Thấp | Chạy `make clean` trước khi xuất diff. Script `package.sh` kiểm tra chuỗi `GIT binary patch` trước khi tạo gói. |
+## Checklist đóng gói
 
-## 2. Script đóng gói bài nộp (`package.sh`)
+- [ ] Tích hợp trên nhánh `syscall`, đã hoàn tất review và kiểm thử theo [kế hoạch test](./KE_HOACH_KIEM_THU.md).
+- [ ] Chạy `make clean`; kiểm tra `git status`, không có file build trong thay đổi.
+- [ ] Cập nhật remote `upstream`, rồi xuất patch so với nhánh chuẩn:
 
-Đặt script Bash ở thư mục gốc repository. Mẫu dưới đây minh họa quy trình dọn file build, xác nhận nhánh, tạo patch so với `upstream/syscall` và đóng gói source cùng báo cáo.
+  ```sh
+  git fetch upstream syscall
+  git diff upstream/syscall > submission.patch
+  ```
 
-```bash
-#!/bin/bash
-# ==============================================================================
-# package.sh - Tự động dọn rác, xuất patch và đóng gói bài nộp đồ án xv6 (Nhóm 4)
-# ==============================================================================
-ZIP_NAME="${MSSV_LEAD}_${MSSV_MEM2}_${MSSV_MEM3}_${MSSV_MEM4}.zip"
+- [ ] Kiểm tra `submission.patch` không chứa dữ liệu nhị phân (`GIT binary patch`).
+- [ ] Đóng gói patch, `Makefile`, thư mục `kernel/`, `user/` và `Report.pdf`; đặt tên ZIP theo MSSV của bốn thành viên.
+- [ ] Kiểm tra ZIP có đủ nội dung trước khi nộp.
 
-echo "[1/4] Dọn dẹp mã nguồn biên dịch..."
-make clean
-
-echo "[2/4] Kiểm tra trạng thái nhánh Git..."
-CURRENT_BRANCH=$(git branch --show-current)
-if [ "$CURRENT_BRANCH" != "syscall" ]; then
-    echo "LỖI: Bạn phải chuyển về nhánh 'syscall' trước khi đóng gói!"
-    exit 1
-fi
-
-echo "[3/4] Xuất file Git Patch chuẩn so với upstream/syscall..."
-git fetch upstream syscall
-git diff upstream/syscall > submission.patch
-
-if grep -q "GIT binary patch" submission.patch; then
-    echo "CẢNH BÁO: File patch chứa dữ liệu nhị phân (chưa make clean kỹ)!"
-    exit 1
-fi
-
-echo "[4/4] Nén gói bài nộp hoàn chỉnh..."
-zip -r "$ZIP_NAME" submission.patch Report.pdf Makefile kernel/ user/ -x "*.git*"
-
-echo "=============================================================================="
-echo " ĐÓNG GÓI THÀNH CÔNG: $ZIP_NAME"
-echo " Kích thước: $(du -h "$ZIP_NAME" | cut -f1)"
-echo "=============================================================================="
-```
-
-Trước khi sử dụng mẫu, điền các biến `MSSV_LEAD`, `MSSV_MEM2`, `MSSV_MEM3`, `MSSV_MEM4` và bảo đảm `Report.pdf`, lệnh `zip`, remote `upstream` cùng nhánh `syscall` đã sẵn sàng.
+Đảm bảo remote `upstream`, nhánh `syscall`, lệnh `zip` và `Report.pdf` sẵn sàng. Tiêu chí nghiệm thu code xem trong [Project Charter](./PROJECT_CHARTER.md).
