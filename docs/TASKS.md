@@ -1,5 +1,7 @@
 # Tiến Độ Đồ Án Hệ Điều Hành (xv6 RISC-V)
 
+> Tài liệu dự án: [Project Charter](./PROJECT_CHARTER.md) | [Quy chuẩn GitHub](./QUY_CHUAN_GITHUB.md) | [Quản trị rủi ro & đóng gói](./RUI_RO_DONG_GOI.md) | [Kế hoạch kiểm thử](./KE_HOACH_KIEM_THU.md) | [Quy chuẩn GitHub (PDF)](./QUY_CHUAN_GITHUB.pdf).
+
 ## 1. User Space Utilities
 - [ ] **MOD-01 (xargs):** Đọc stdin qua pipe, gom đối số, fork/exec/wait (Phụ trách: Trịnh Văn Hợp)
 - [ ] **MOD-02 (tree):** Duyệt thư mục đệ quy, fstat(), định dạng thụt lề, chống lặp `.` và `..` (Phụ trách: Vương Đắc Gia Khiêm)
