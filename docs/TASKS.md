@@ -4,7 +4,7 @@ Trạng thái được cập nhật tại đây; đặc tả nằm trong [Projec
 
 ## User space
 
-- [ ] **MOD-01 — `xargs`:** Đọc stdin, tạo tiến trình chạy lệnh và đăng ký trong Makefile. Phụ trách: Trịnh Văn Hợp.
+- [x] **MOD-01 — `xargs`:** Đọc stdin, tạo tiến trình chạy lệnh và đăng ký trong Makefile; `xargstest.sh` đạt. Phụ trách: Trịnh Văn Hợp.
 - [ ] **MOD-02 — `tree`:** Duyệt thư mục đệ quy, in phân cấp và thống kê; tránh lặp `.`/`..`. Phụ trách: Vương Đắc Gia Khiêm.
 
 ## Kernel space
