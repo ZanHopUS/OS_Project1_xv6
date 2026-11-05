@@ -62,6 +62,11 @@ void tree_recursive(char *path, int depth) {
 				printf("%s\n", de.name);
 			}
 		}
+	} else {
+		for(int i = 0; i < depth; i++) {
+			printf("  ");
+		}
+		printf("%s\n", path);
 	}
 	close(fd);
 }
