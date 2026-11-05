@@ -5,7 +5,7 @@
 | Module | Lệnh / dữ liệu | Kết quả mong đợi |
 |---|---|---|
 | `xargs` | `echo hello too \| xargs echo bye` | In `bye hello too`. |
-| `xargs` | `sh < xargstest.sh` | Kịch bản hoàn tất, dòng cuối `$ OK`. |
+| `xargs` | Sau khi build image, chạy `sh < xargstest.sh` trong xv6. | In `bye hello too`, `tested xv6 xargs`, rồi `$ OK`. |
 | `tree` | `tree .` | Cây có thụt lề đúng, thống kê file/thư mục chính xác. |
 | `tree` | `tree README` | Xử lý file đơn an toàn, không crash. |
 | `tracing` | `trace 32 grep hello README` | Chỉ trace syscall `read` (`32 = 2^5`). |
