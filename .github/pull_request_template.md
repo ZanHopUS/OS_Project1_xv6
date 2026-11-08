@@ -15,4 +15,4 @@
 ###  Tiêu chuẩn DoD (Tech Lead rà soát trước khi Merge)
 - [ ] Đã chạy `make clean && make qemu` biên dịch sạch (không warning/error).
 - [ ] Đã kiểm tra `git status` không chứa file rác nhị phân (`.o`, `.d`, `fs.img`, thực thi kernel).
-- [ ] Các commit tuân thủ đúng định dạng: `<loại>(<mã_task>): <nội dung> #<issue>`.
+- [ ] Các commit tuân thủ đúng định dạng: `<loại>: <nội dung> `.

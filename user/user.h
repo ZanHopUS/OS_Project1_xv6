@@ -1,3 +1,4 @@
+#include "kernel/procinfo.h"
 struct stat;
 
 // system calls
@@ -22,6 +23,8 @@ int getpid(void);
 char* sbrk(int);
 int sleep(int);
 int uptime(void);
+int trace(int);
+int procinfo(int pid, struct procinfo *info);
 
 // ulib.c
 int stat(const char*, struct stat*);
