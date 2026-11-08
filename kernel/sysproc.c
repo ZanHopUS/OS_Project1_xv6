@@ -5,6 +5,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "procinfo.h"
 
 uint64
 sys_exit(void)
@@ -99,5 +100,25 @@ sys_trace(void)
 
   argint(0, &mask);
   myproc()->trace_mask = mask;
+  return 0;
+}
+
+uint64
+sys_procinfo(void)
+{
+  int pid;
+  uint64 user_addr;
+  struct procinfo info;
+  struct proc *p = myproc();
+
+  argint(0, &pid);
+  argaddr(1, &user_addr);
+
+  if(getprocinfo(pid, &info) < 0)
+    return -1;
+
+  if(copyout(p->pagetable, user_addr, (char *)&info, sizeof(info)) < 0)
+    return -1;
+
   return 0;
 }
