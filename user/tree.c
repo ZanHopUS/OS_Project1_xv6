@@ -1,81 +1,90 @@
 #include "kernel/types.h"
 #include "kernel/stat.h"
-#include "user/user.h"
+#include "kernel/param.h"
+#include "kernel/fcntl.h"
 #include "kernel/fs.h"
+#include "user/user.h"
 
-void tree_recursive(char *path, int depth) {
-	char buf[512], *p; // mảng ký tự buffer để lưu chuỗi đường dẫn hoàn chỉnh, p là con trỏ dùng để đánh dấu vị trí nối tiếp trong mảng buf 
-	int fd; // mã định danh của file
-	struct dirent de; // cấu trúc chứa thông tin của từng mục con nằm trong thư mục
-	struct stat st; // cấu trúc lưu trữ thông tin trạng thái của tệp/thư mục
-	
-	// Mở thư mục bằng hàm open()
-	if((fd = open(path, 0)) < 0){
-		printf("tree: cannot open %s\n", path);
-		return;
-	}
+static int
+tree_recursive(char *path, char *name, int depth, int *files, int *directories)
+{
+  char buf[MAXPATH];
+  char child_name[DIRSIZ + 1];
+  char *p;
+  int fd;
+  int result = 0;
+  int n;
+  uint path_len;
+  uint separator;
+  struct dirent de;
+  struct stat st;
 
-	// Kiểm tra trạng thái bằng hàm fstat()
-	if(fstat(fd, &st) < 0){
-		printf("tree: cannot stat %s\n", path);
-		close(fd);
-		return;
-	}
+  if((fd = open(path, O_RDONLY)) < 0){
+    fprintf(2, "tree: cannot open %s\n", path);
+    return -1;
+  }
+  if(fstat(fd, &st) < 0){
+    fprintf(2, "tree: cannot stat %s\n", path);
+    close(fd);
+    return -1;
+  }
 
-	// Đọc các entry trong thư mục bằng struct dirent
-	if(st.type == T_DIR){
-		if(strlen(path) + 1 + DIRSIZ + 1 > sizeof(buf)){
-			printf("tree: path too long\n");
-			close(fd);
-			return;
-		}
-		strcpy(buf, path);
-		p = buf + strlen(buf);
-		*p++ = '/';
+  for(int i = 0; i < depth; i++)
+    printf("  ");
+  printf("%s%s\n", name, st.type == T_DIR ? "/" : "");
 
-		while(read(fd, &de, sizeof(de)) == sizeof(de)){
-			if(de.inum == 0) continue;
+  if(st.type != T_DIR){
+    (*files)++;
+    close(fd);
+    return 0;
+  }
 
-			// Bỏ qua . và .. để tránh lặp vô tận
-			if(strcmp(de.name, ".") == 0 || strcmp(de.name, "..") == 0) continue;
-			
-			// Xây đường dẫn parent/child	
-			memmove(p, de.name, DIRSIZ);
-			p[DIRSIZ] = 0;
+  (*directories)++;
+  path_len = strlen(path);
+  separator = path_len == 0 || path[path_len - 1] != '/';
+  if(path_len + separator + DIRSIZ + 1 > sizeof(buf)){
+    fprintf(2, "tree: path too long\n");
+    close(fd);
+    return -1;
+  }
 
-			struct stat st_child;
-			if(stat(buf, &st_child) < 0) {
-				printf("tree: cannot stat %s\n", buf);
-				continue;
-			}
+  strcpy(buf, path);
+  p = buf + path_len;
+  if(separator)
+    *p++ = '/';
 
-			// In thụt lề dựa vào depth
-			for(int i = 0; i < depth; i++) {
-				printf("  ");
-			}
+  while((n = read(fd, &de, sizeof(de))) == sizeof(de)){
+    if(de.inum == 0 || strcmp(de.name, ".") == 0 ||
+       strcmp(de.name, "..") == 0)
+      continue;
 
-			// Nếu là thư mục thì in kèm / và gọi đệ quy
-			if(st_child.type == T_DIR) {
-				printf("%s/\n", de.name);
-				tree_recursive(buf, depth + 1);
-			} else {
-				printf("%s\n", de.name);
-			}
-		}
-	} else {
-		for(int i = 0; i < depth; i++) {
-			printf("  ");
-		}
-		printf("%s\n", path);
-	}
-	close(fd);
+    memmove(p, de.name, DIRSIZ);
+    p[DIRSIZ] = '\0';
+    memmove(child_name, de.name, DIRSIZ);
+    child_name[DIRSIZ] = '\0';
+
+    if(tree_recursive(buf, child_name, depth + 1, files, directories) < 0)
+      result = -1;
+  }
+
+  if(n != 0){
+    fprintf(2, "tree: cannot read %s\n", path);
+    result = -1;
+  }
+  close(fd);
+  return result;
 }
 
-int main(int argc, char *argv[]) {
-	if(argc < 2){
-		tree_recursive(".", 0);
-	} else {
-		tree_recursive(argv[1], 0);
-	}
-	exit(0);
+int
+main(int argc, char *argv[])
+{
+  int files = 0;
+  int directories = 0;
+  char *path = argc < 2 ? "." : argv[1];
+
+  if(tree_recursive(path, path, 0, &files, &directories) < 0)
+    exit(1);
+
+  printf("Directories: %d, Files: %d\n", directories, files);
+  exit(0);
 }

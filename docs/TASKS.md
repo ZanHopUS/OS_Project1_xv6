@@ -4,8 +4,8 @@ Trạng thái được cập nhật tại đây; đặc tả nằm trong [Projec
 
 ## User space
 
-- [x] **MOD-01 — `xargs`:** Đọc stdin, tạo tiến trình chạy lệnh và đăng ký trong Makefile; `xargstest.sh` đạt. Phụ trách: Trịnh Văn Hợp.
-- [ ] **MOD-02 — `tree`:** Duyệt thư mục đệ quy, in phân cấp và thống kê; tránh lặp `.`/`..`. Phụ trách: Vương Đắc Gia Khiêm.
+- [ ] **MOD-01 — `xargs`:** Đọc stdin, tạo tiến trình chạy lệnh và đăng ký trong Makefile. Phụ trách: Trịnh Văn Hợp.
+- [x] **MOD-02 — `tree`:** Duyệt thư mục đệ quy, in phân cấp và thống kê; tránh lặp `.`/`..`. Kiểm thử QEMU cho thư mục lồng nhau, file đơn, thư mục hiện tại và đường dẫn không tồn tại đều đạt. Phụ trách: Vương Đắc Gia Khiêm.
 
 ## Kernel space
 
