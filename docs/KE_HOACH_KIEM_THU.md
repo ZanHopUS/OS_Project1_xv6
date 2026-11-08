@@ -9,6 +9,7 @@
 | `tree` | Tạo thư mục có file và thư mục con, rồi chạy `tree <directory>`. | In cả thư mục gốc, phân cấp/thụt lề đúng, thư mục có `/`, thống kê gồm cả thư mục gốc. |
 | `tree` | `tree README` | In file đơn và thống kê một file, không crash. |
 | `tree` | `tree /not-a-real-path` | Báo lỗi mở đường dẫn và trả mã lỗi khác 0. |
+| `tree` | Duyệt cây có độ sâu lớn hơn 30. | Báo vượt giới hạn độ sâu, kết thúc khác 0 và không tiếp tục đệ quy sâu hơn. |
 | `tracing` | `trace 32 grep hello README` | Chỉ trace syscall `read` (`32 = 2^5`). |
 | `tracing` | `trace 2147483647 grep hello README` | Trace syscall của tiến trình và tiến trình con. |
 | `procinfo` | `test_procinfo <pid_hop_le>` | In đúng PID, PPID, trạng thái và `sz`. |
